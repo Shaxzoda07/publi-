@@ -1,0 +1,40 @@
+# Render Blueprint. Yangi servis uchun: Render > New > Blueprint > shu repo.
+# (Allaqachon ishlayotgan servisingiz bo'lsa, blueprint shart emas — README dagi "Mavjud servisni yangilash" ga qarang.)
+databases:
+  - name: parcel-db
+    plan: free
+    databaseName: parcel
+    user: parcel
+
+services:
+  - type: web
+    name: parcel-api
+    runtime: python
+    plan: free
+    buildCommand: pip install -r requirements.txt
+    # Faqat 1 ta worker: Telegram bot polling va umumiy holat uchun
+    startCommand: uvicorn app.main:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /healthz
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.12.7
+      - key: DATABASE_URL
+        fromDatabase:
+          name: parcel-db
+          property: connectionString
+      - key: SECRET_KEY
+        generateValue: true
+      - key: FRONTEND_URL          # Netlify manzili, masalan https://parcel.netlify.app
+        sync: false
+      - key: BOT_TOKEN
+        sync: false
+      - key: ADMIN_GROUP_ID
+        sync: false
+      - key: COURIER_GROUP_ID
+        sync: false
+      - key: ESKIZ_EMAIL
+        sync: false
+      - key: ESKIZ_PASSWORD
+        sync: false
+      - key: SMS_DEFAULT_PHONES    # ixtiyoriy: doimiy SMS guruhi, vergul bilan
+        sync: false
